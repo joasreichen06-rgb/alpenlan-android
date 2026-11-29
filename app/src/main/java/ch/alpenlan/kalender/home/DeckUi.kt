@@ -169,6 +169,17 @@ private fun deckIcon(name: String): ImageVector? {
 
 // ------------------------------------------------------------------ Zustände aus dem Modell
 
+/** Stil A «Ruhig & klar» – wie auf dem Stream Deck: dunkle Kacheln, Farbe nur als Akzent. */
+private object SA {
+    val ground = Color(0xFF05080E)
+    val tile = Color(0xFF101826)
+    val edge = Color(0xFF2A3240)
+    val track = Color(0xFF21242A)
+    val sub = Color(0xFF9FB0C6)
+    val dim = Color(0xFF7F90A8)
+    val armedBg = Color(0xFF3A121A)
+}
+
 private data class KeyLook(val colors: Pair<Color, Color>, val label: String, val status: String, val enabled: Boolean = true)
 
 private fun lookOf(k: DKey, m: ControlModel, armed: Boolean): KeyLook {
@@ -356,7 +367,7 @@ internal fun DeckControl(s: HomeState, vm: HomeViewModel) {
 
     // Deck
     Column(
-        Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)).padding(12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(SA.ground).border(1.dp, SA.edge, RoundedCornerShape(24.dp)).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val cols = if (p.keys.size <= 4) 2 else 3
@@ -427,10 +438,6 @@ internal fun DeckControl(s: HomeState, vm: HomeViewModel) {
     } else {
         Summary(m)
     }
-    Text(
-        "Tasten: tippen = Aktion, halten = zweite Funktion (Ecke). Felder: seitlich ziehen = einstellen, tippen = drücken, halten = Zusatz.",
-        color = A.dim, fontSize = 11.5.sp, lineHeight = 16.sp,
-    )
 }
 
 @Composable
@@ -449,8 +456,11 @@ private fun DeckTile(
     val (bg, fg) = look.colors
     Box(
         modifier.aspectRatio(if (big) 1.3f else 1f).scale(scale)
-            .then(if (look.label.isEmpty()) Modifier.clip(RoundedCornerShape(18.dp)).background(Color(0x08EEF2F7))
-                  else Modifier.glass(RoundedCornerShape(18.dp), tint = bg.takeIf { it != Color.Transparent }, rim = bg == DC.green.first || bg == DC.blue.first))
+            .then(
+                if (look.label.isEmpty()) Modifier
+                else if (look.label == "Nochmal?") Modifier.clip(RoundedCornerShape(18.dp)).background(SA.armedBg).border(2.dp, DC.red.first, RoundedCornerShape(18.dp))
+                else Modifier.clip(RoundedCornerShape(18.dp)).background(SA.tile).border(1.dp, SA.edge, RoundedCornerShape(18.dp))
+            )
             .semantics { contentDescription = (k.label.ifEmpty { "leere Taste" }) + (if (look.status.isNotEmpty()) ", ${look.status}" else "") + (if (hasHold) ", gedrückt halten für zweite Funktion" else "") }
             .pointerInput(page, k) {
                 val slop = with(density) { 10.dp.toPx() }
@@ -479,18 +489,16 @@ private fun DeckTile(
             .padding(8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (big) 5.dp else 3.dp)) {
-            val accent = if (bg == Color.Transparent) fg else lerp(bg, Color.White, 0.45f)
-            if (icon != null) Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(if (big) 34.dp else 28.dp))
-            if (look.label.isNotEmpty()) Text(look.label, color = fg, fontSize = fs(if (big) 17f else 14f), lineHeight = fs(if (big) 19f else 16f), fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (look.status.isNotEmpty()) Text(look.status, style = MonoLabel.copy(fontSize = fs(if (big) 11f else 9.5f), lineHeight = fs(if (big) 13f else 11f), letterSpacing = 0.sp, color = if (bg == Color.Transparent) A.fg2 else lerp(bg, Color.White, 0.55f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val colored = bg != Color.Transparent
+        val armedKey = look.label == "Nochmal?"
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (big) 5.dp else 4.dp)) {
+            if (icon != null) Icon(icon, contentDescription = null, tint = if (colored) bg else fg, modifier = Modifier.size(if (big) 34.dp else 28.dp))
+            if (look.label.isNotEmpty()) Text(look.label, color = fg, fontSize = fs(if (big) 17f else 14f), lineHeight = fs(if (big) 19f else 16f), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Strich zwischen Name und Status (nur bei aktiven Tasten)
+            Box(Modifier.width(if (big) 30.dp else 24.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (colored && !armedKey) bg else Color.Transparent))
+            if (look.status.isNotEmpty()) Text(look.status, color = if (armedKey) DC.red.first else SA.sub, fontSize = fs(if (big) 12f else 10.5f), lineHeight = fs(if (big) 14f else 12f), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (hasHold) {
-            Box(
-                Modifier.align(Alignment.BottomEnd).padding(2.dp).size(10.dp)
-                    .clip(RoundedCornerShape(topStart = 10.dp)).background(fg.copy(alpha = 0.55f))
-            )
-        }
+        if (hasHold) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(5.dp).clip(CircleShape).background(SA.dim))
     }
 }
 
@@ -507,7 +515,7 @@ private fun DeckSlider(
     val shape = RoundedCornerShape(14.dp)
     val bar = f.bar.coerceIn(0f, 1f)
     Box(
-        modifier.height(92.dp).glass(shape, tint = if (f.muted) DC.mutedText else null, rim = active)
+        modifier.height(92.dp).clip(shape).background(SA.ground).border(1.dp, if (active) A.blue else SA.edge, shape)
             .semantics { contentDescription = if (enabled) "${f.label}: ${f.value}. Seitlich ziehen zum Einstellen, tippen zum Drücken, halten für die Zusatzfunktion" else "leeres Feld" }
             .then(if (!enabled) Modifier else Modifier.pointerInput(page, f.label, stepDp) {
                 val slop = with(density) { 8.dp.toPx() }
@@ -544,17 +552,9 @@ private fun DeckSlider(
                 }
             }),
     ) {
-        if (enabled && bar > 0f) {
-            Box(
-                Modifier.fillMaxHeight().fillMaxWidth(bar).background(
-                    if (f.muted) Brush.linearGradient(listOf(Color(0xE66B2A33), Color(0xE64A1C24)))
-                    else SolidColor(Color(0x384DA3FF))
-                )
-            )
-        }
         Column(Modifier.fillMaxSize().padding(9.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(f.label.ifEmpty { "—" }.uppercase(), style = MonoLabel.copy(fontSize = fs(if (compact) 8f else 9f), letterSpacing = 0.6.sp, color = if (f.muted) DC.mutedLabel else A.muted), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(f.label.ifEmpty { "—" }.uppercase(), style = MonoLabel.copy(fontFamily = ch.alpenlan.kalender.ui.Inter, fontWeight = FontWeight.SemiBold, fontSize = fs(if (compact) 9f else 10f), letterSpacing = 0.8.sp, color = if (f.muted) DC.mutedLabel else SA.sub), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (modeTag.isNotEmpty()) { Spacer(Modifier.width(4.dp)); Text(modeTag, style = MonoLabel.copy(fontSize = fs(8f), letterSpacing = 0.sp, color = A.blueLight)) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -565,11 +565,14 @@ private fun DeckSlider(
                 }
                 Text(
                     if (f.muted) f.value.uppercase() else f.value,
-                    color = if (f.muted) DC.mutedText else if (f.active) A.fg else A.dim,
-                    fontSize = fs(if (compact) 13.5f else 18f), fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = if (f.muted) DC.mutedText else if (f.active) A.fg else SA.dim,
+                    fontSize = fs(if (compact) 15f else 20f), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(hint, style = MonoLabel.copy(fontSize = fs(if (compact) 7.5f else 8.5f), letterSpacing = 0.sp, color = Color(0xFF6F7C92)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // dünner Balken wie auf dem Stream Deck
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(SA.track)) {
+                if (enabled && bar > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(bar).clip(RoundedCornerShape(2.dp)).background(if (f.muted) DC.mutedText else A.blue))
+            }
         }
     }
 }
@@ -578,7 +581,7 @@ private fun DeckSlider(
 private fun DeckOverlay(f: Face) {
     val icon = deckIcon(f.icon.ifEmpty { "gauge" })
     Row(
-        Modifier.fillMaxSize().glass(RoundedCornerShape(14.dp), tint = if (f.muted) DC.mutedText else null).padding(horizontal = 14.dp),
+        Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(SA.ground).border(1.dp, if (f.muted) DC.mutedText else SA.edge, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (icon != null) Icon(icon, contentDescription = null, tint = if (f.muted) Color(0xFFFF5D68) else A.blue, modifier = Modifier.size(24.dp))
