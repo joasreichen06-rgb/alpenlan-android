@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alpenlan Tastatur: Tasten in drei Reihen, eine blau, darunter der Grat -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFEEF2F7" android:pathData="M32,36h7v7h-7zM42,36h7v7h-7zM52,36h7v7h-7zM62,36h7v7h-7zM72,36h4v7h-4z" />
+    <path android:fillColor="#FFEEF2F7" android:pathData="M32,46h7v7h-7zM42,46h7v7h-7zM62,46h7v7h-7zM72,46h4v7h-4z" />
+    <path android:fillColor="#FF4DA3FF" android:pathData="M52,46h7v7h-7z" />
+    <path android:fillColor="#FFEEF2F7" android:pathData="M38,56h32v6h-32z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF4DA3FF" android:strokeWidth="3" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M32,74l7,3.5l7,-4.5l7,4.5l7,-5.5l7,3.5l7,-2.5" />
+</vector>

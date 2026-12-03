@@ -7,4 +7,5 @@
     <string name="browser_name">Alpenlan Browser</string>
     <string name="wecker_name">Alpenlan Wecker</string>
     <string name="wecker_widget_desc">Fallblatt-Uhr mit nächstem Wecker</string>
+    <string name="tastatur_name">Alpenlan Tastatur</string>
 </resources>

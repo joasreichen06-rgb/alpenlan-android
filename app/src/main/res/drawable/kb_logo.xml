@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alpenlan-Grat -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="30dp" android:height="14dp" android:viewportWidth="48" android:viewportHeight="16">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M2,10l7,3.5l7,-4.5l7,4.5l7,-5.5l7,3.5l7,-2.5" />
+</vector>
