@@ -56,8 +56,8 @@ class RingService : Service() {
         }
 
         /** Gelöst/abgeschaltet. */
-        fun stop(ctx: Context) = ctx.startService(Intent(ctx, RingService::class.java).setAction(ACT_STOP))
-        fun snooze(ctx: Context) = ctx.startService(Intent(ctx, RingService::class.java).setAction(ACT_SNOOZE))
+        fun stop(ctx: Context) { ctx.startService(Intent(ctx, RingService::class.java).setAction(ACT_STOP)) }
+        fun snooze(ctx: Context) { ctx.startService(Intent(ctx, RingService::class.java).setAction(ACT_SNOOZE)) }
 
         fun ensureChannel(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java)
