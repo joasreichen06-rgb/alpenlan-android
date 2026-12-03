@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fallblatt: obere Hälfte heller, untere dunkler, harter Wechsel am Scharnier -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <gradient android:angle="270" android:type="linear"
+                android:startColor="#FF1E2C46" android:centerColor="#FF18253D" android:endColor="#FF0E1729" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|fill_horizontal" android:height="50%">
+        <shape android:shape="rectangle">
+            <corners android:bottomLeftRadius="12dp" android:bottomRightRadius="12dp" />
+            <solid android:color="#26000000" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <stroke android:width="1dp" android:color="#1FEEF2F7" />
+        </shape>
+    </item>
+</layer-list>

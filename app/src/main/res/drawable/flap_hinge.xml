@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scharnier quer durch die Mitte, mit zwei kleinen Achsen am Rand -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="center_vertical|fill_horizontal" android:height="2dp">
+        <shape><solid android:color="#FF060A14" /></shape>
+    </item>
+    <item android:gravity="center_vertical|fill_horizontal" android:height="1dp" android:top="3dp">
+        <shape><solid android:color="#14EEF2F7" /></shape>
+    </item>
+    <item android:gravity="center_vertical|left" android:width="4dp" android:height="10dp" android:left="2dp">
+        <shape><corners android:radius="2dp" /><solid android:color="#FF4DA3FF" /></shape>
+    </item>
+    <item android:gravity="center_vertical|right" android:width="4dp" android:height="10dp" android:right="2dp">
+        <shape><corners android:radius="2dp" /><solid android:color="#FF4DA3FF" /></shape>
+    </item>
+</layer-list>

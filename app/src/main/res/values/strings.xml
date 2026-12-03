@@ -5,4 +5,6 @@
     <string name="home_name">Alpenlan</string>
     <string name="light_name">Alpenlan Light</string>
     <string name="browser_name">Alpenlan Browser</string>
+    <string name="wecker_name">Alpenlan Wecker</string>
+    <string name="wecker_widget_desc">Fallblatt-Uhr mit nächstem Wecker</string>
 </resources>
