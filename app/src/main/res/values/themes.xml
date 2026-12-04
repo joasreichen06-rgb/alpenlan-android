@@ -31,4 +31,14 @@
     <style name="Alpenlan.Browser.Popup" parent="android:Widget.Material.PopupMenu">
         <item name="android:popupBackground">@drawable/browser_popup_bg</item>
     </style>
+    <style name="FlapDigit">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#FFEEF2F7</item>
+        <item name="android:textSize">60sp</item>
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+    </style>
 </resources>

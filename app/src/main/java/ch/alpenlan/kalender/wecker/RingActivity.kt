@@ -17,6 +17,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -79,6 +83,7 @@ import kotlin.random.Random
 class RingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -88,6 +93,7 @@ class RingActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RingScreen(onDone: () -> Unit) {
     val ctx = LocalContext.current
@@ -105,16 +111,19 @@ private fun RingScreen(onDone: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         NightSky(Glow.indigo, blurred = true)
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(18.dp))
-            Text(SimpleDateFormat("EEEE, d. MMMM", Locale.GERMAN).format(Date(now)), color = A.fg2, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(SimpleDateFormat("HH:mm", Locale.GERMAN).format(Date(now)), color = A.fg, fontSize = 84.sp, lineHeight = 92.sp, fontFamily = Inter, fontWeight = FontWeight.SemiBold)
-            Text(
-                if (ring.kind == "timer") "Timer abgelaufen" else alarm?.label?.ifBlank { null } ?: "Guten Morgen",
-                color = A.fg, fontSize = 24.sp, fontFamily = Syne, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-            )
+            // Tastatur offen (Abtippen): Kopf ausblenden, damit der Satz sichtbar bleibt
+            if (!WindowInsets.isImeVisible) {
+                Spacer(Modifier.height(18.dp))
+                Text(SimpleDateFormat("EEEE, d. MMMM", Locale.GERMAN).format(Date(now)), color = A.fg2, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text(SimpleDateFormat("HH:mm", Locale.GERMAN).format(Date(now)), color = A.fg, fontSize = 84.sp, lineHeight = 92.sp, fontFamily = Inter, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (ring.kind == "timer") "Timer abgelaufen" else alarm?.label?.ifBlank { null } ?: "Guten Morgen",
+                    color = A.fg, fontSize = 24.sp, fontFamily = Syne, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                )
+            }
             Spacer(Modifier.weight(1f))
 
             val solved = { RingService.stop(ctx) }

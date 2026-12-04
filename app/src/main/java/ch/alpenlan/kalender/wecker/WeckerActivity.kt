@@ -419,10 +419,9 @@ private fun ClockTab() {
         item {
             Column(Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(now.format(DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GERMAN)), color = A.fg2, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(now.format(DateTimeFormatter.ofPattern("HH:mm")), color = A.fg, fontSize = 88.sp, lineHeight = 96.sp, fontFamily = Inter, fontWeight = FontWeight.SemiBold)
-                    Text(now.format(DateTimeFormatter.ofPattern(":ss")), color = A.muted, fontSize = 30.sp, fontFamily = Inter, fontWeight = FontWeight.Medium, modifier = Modifier.padding(bottom = 16.dp))
-                }
+                Spacer(Modifier.height(10.dp))
+                FlipClock(java.time.LocalTime.of(now.hour, now.minute), 104.dp)
+                Spacer(Modifier.height(10.dp))
                 Text(next?.let { "Wecker ${it.second.format(DateTimeFormatter.ofPattern("EE HH:mm", Locale.GERMAN))} · ${untilText(it.second)}" } ?: "Kein Wecker aktiv",
                     color = A.blueLight, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
@@ -449,8 +448,11 @@ private fun ClockTab() {
             }
         }
         item {
-            Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()) {
-                Ghost(if (adding) "Fertig" else "+ Stadt hinzufügen", Modifier.fillMaxWidth()) { adding = !adding }
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Ghost(if (adding) "Fertig" else "+ Stadt", Modifier.weight(1f)) { adding = !adding }
+                Ghost("Bildschirmschoner", Modifier.weight(1f)) {
+                    runCatching { ctx.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
+                }
             }
         }
         if (adding) items(CITIES.filter { it !in zones }, key = { "add_$it" }) { z ->
