@@ -225,13 +225,13 @@ class KeysView(ctx: Context, private val l: KeysListener) : View(ctx) {
                 val p = pointers[e.getPointerId(i)] ?: continue
                 val x = e.getX(i)
                 if (p.popup != null) {
-                    val sel = popupIndex(p, x)
-                    if (sel != p.sel) { p.sel = sel; bubble.sel = sel; bubble.invalidate() }
+                    val sel = popupIndex(p, x, e.getY(i))
+                    if (sel != p.sel) { p.sel = sel; bubble.sel = sel; bubble.invalidate(); l.onTouchFeedback() }
                 } else if (p.key.type == KeyType.SPACE && (p.cursor || abs(x - p.x0) > 14 * d)) {
                     if (!p.cursor) { p.cursor = true; p.cursorX = p.x0; h.removeCallbacksAndMessages(p); hidePreview() }
                     val step = 12 * d
                     val n = ((x - p.cursorX) / step).toInt()
-                    if (n != 0) { l.onCursor(n); p.cursorX += n * step }
+                    if (n != 0) { l.onCursor(n); p.cursorX += n * step; l.onTouchFeedback() }
                 } else if (p.key.type == KeyType.DEL && p.repeating.not() && p.x0 - x > 40 * d) {
                     // Löschtaste nach links ziehen: ganzes Wort weg
                     l.onDelete(true); p.cancelled = true; h.removeCallbacksAndMessages(p)
@@ -290,9 +290,13 @@ class KeysView(ctx: Context, private val l: KeysListener) : View(ctx) {
             c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), 12 * d, 12 * d, bp)
             bp.style = Paint.Style.STROKE; bp.strokeWidth = 1f; bp.color = 0x33EEF2F7
             c.drawRoundRect(0.5f, 0.5f, width - 0.5f, height - 0.5f, 12 * d, 12 * d, bp)
-            val cw = width.toFloat() / items.size.coerceAtLeast(1)
+            val cols = if (single) 1 else cols(items.size)
+            val nRows = (items.size + cols - 1) / cols
+            val cw = width.toFloat() / cols
+            val ch = height.toFloat() / nRows
             items.forEachIndexed { i, s ->
-                val rc = RectF(i * cw, 0f, (i + 1) * cw, height.toFloat())
+                val cx = i % cols; val cy = i / cols
+                val rc = RectF(cx * cw, cy * ch, (cx + 1) * cw, (cy + 1) * ch)
                 if (!single && i == sel) {
                     bp.style = Paint.Style.FILL; bp.color = KbColors.btn
                     c.drawRoundRect(rc.left + 3 * d, rc.top + 3 * d, rc.right - 3 * d, rc.bottom - 3 * d, 9 * d, 9 * d, bp)
@@ -326,28 +330,40 @@ class KeysView(ctx: Context, private val l: KeysListener) : View(ctx) {
     private fun hidePreview() { if (bubble.single) hideBubble() }
     private fun hideBubble() { runCatching { win.dismiss() } }
 
+    private fun cols(n: Int) = if (n > 7) (n + 1) / 2 else n
+    private val cellW get() = 40 * d
+    private val cellH get() = 50 * d
+
     private fun openPopup(p: Ptr) {
         val k = p.key
         val up = shift != Shift.OFF
-        val list = (listOfNotNull(k.hint) + k.more).map { if (up && it.length == 1 && it[0].isLetter()) it.uppercase() else it }
-        if (list.isEmpty()) return
+        // ohne Zeichen oben rechts beginnt das Fenster mit der Taste selbst (wie Samsung beim Komma)
+        val raw = if (k.hint != null) listOf(k.hint) + k.more else listOf(k.label) + k.more
+        val list = raw.map { if (up && it.length == 1 && it[0].isLetter()) it.uppercase() else it }
+        if (list.size < 2 && k.hint == null) return
         p.popup = list; p.sel = 0
         l.onTouchFeedback()
-        val cw = 40 * d
-        val w = (cw * list.size).toInt()
-        val rc = rectOf(k)
+        val c = cols(list.size)
+        val nRows = (list.size + c - 1) / c
+        val w = (cellW * c).toInt()
         bubble.single = false; bubble.items = list; bubble.sel = 0
-        place(k, w, (50 * d).toInt(), rc.left - 2 * d)
+        place(k, w, (cellH * nRows).toInt(), popupLeft(k, c))
         bubble.invalidate()
     }
 
-    private fun popupIndex(p: Ptr, x: Float): Int {
+    private fun popupLeft(k: Key, c: Int): Float {
+        val w = cellW * c
+        return (rectOf(k).left - 2 * d).coerceIn(4 * d, width - w - 4 * d)
+    }
+
+    private fun popupIndex(p: Ptr, x: Float, y: Float): Int {
         val list = p.popup ?: return 0
-        val rc = rectOf(p.key)
-        val cw = 40 * d
-        val w = cw * list.size
-        val left = (rc.left - 2 * d).coerceIn(4 * d, width - w - 4 * d)
-        return ((x - left) / cw).toInt().coerceIn(0, list.size - 1)
+        val c = cols(list.size)
+        val nRows = (list.size + c - 1) / c
+        val top = rectOf(p.key).top - cellH * nRows - 6 * d
+        val col = ((x - popupLeft(p.key, c)) / cellW).toInt().coerceIn(0, c - 1)
+        val row = ((y - top) / cellH).toInt().coerceIn(0, nRows - 1)
+        return (row * c + col).coerceIn(0, list.size - 1)
     }
 
     override fun onDetachedFromWindow() { hideBubble(); h.removeCallbacksAndMessages(null); super.onDetachedFromWindow() }

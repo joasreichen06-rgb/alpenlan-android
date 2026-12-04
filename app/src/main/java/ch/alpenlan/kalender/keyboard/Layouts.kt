@@ -57,7 +57,8 @@ object Layouts {
     }
 
     // Symbole auf den Buchstabentasten (wie Samsung), wenn die Zahlenreihe sichtbar ist
-    private val symRow = listOf("%\\|=[]<>{}", "@#&*-+=()", "`\"':;!?")
+    // gleiche Plätze wie Samsung: die Zeilen entsprechen der Symbolseite 1
+    private val symRow = listOf("+×÷=/_<>[]", "!@#€%^&*()", "-'\":;,?")
     private val numRow = "1234567890"
 
     fun letters(l: KbLayout, numberRow: Boolean): List<List<Key>> {
@@ -67,7 +68,7 @@ object Layouts {
             val keys = s.mapIndexed { i, ch ->
                 val hint = when {
                     !numberRow && r == 0 -> numRow.getOrNull(i)?.toString()
-                    else -> (if (numberRow) symRow[r] else symRow.getOrElse(r) { "" }).getOrNull(i)?.toString()
+                    else -> symRow.getOrElse(r) { "" }.getOrNull(i)?.toString()
                 }
                 val acc = accents(l.lang, ch)
                 Key(ch.toString(), hint = hint, more = acc.filter { it != hint })
@@ -88,25 +89,24 @@ object Layouts {
     private fun bottom(l: KbLayout) = listOf(
         Key("!#1", KeyType.SYM, width = 1.5f),
         Key("🌐", KeyType.LANG),
-        Key(",", hint = "?", more = listOf("!", ";", ":", "…", "-")),
+        Key(",", more = listOf("&", "^", "%", "$", "#", "…", "@", "'", "!", "?")),
         Key(l.short, KeyType.SPACE, width = 4.4f),
         Key(".", hint = "!", more = listOf("?", "…", "@", "/", "&")),
         Key("↵", KeyType.ENTER, width = 1.5f),
     )
 
     fun symbols(page: Int, swiss: Boolean): List<List<Key>> {
-        val cur = if (swiss) "CHF" else "€"
         fun l(s: String) = s.map { it.toString() }
         val rows: List<List<String>> = if (page == 0) listOf(
             l("1234567890"),
             l("+×÷=/_<>[]"),
-            listOf("!", "@", "#", cur, "%", "^", "&", "*", "(", ")"),
+            l("!@#€%^&*()"),
             l("-'\":;,?"),
         ) else listOf(
-            l("`~\\|{}€£¥$"),
+            l("1234567890"),
+            l("`~\\|{}$£¥₩"),
             l("°•○●□■♤♡◇♧"),
-            l("☆▪¤《》¡¿«»§"),
-            l("‰¢©®™✓…"),
+            l("☆▪¤《》¡¿"),
         )
         val out = mutableListOf<List<Key>>()
         rows.forEachIndexed { r, items ->
